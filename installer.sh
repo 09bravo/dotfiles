@@ -15,9 +15,9 @@ if [[ "$continue" != "y" && "$continue" != "Y" ]]; then
 	exit 0
 fi
 
-arch_packages=(hicolor-icon-theme git wl-clipboard neovim grim flameshot ttf-dejavu noto-fonts noto-fonts-emoji noto-fonts-cjk swaybg sway foot ttf-nerd-fonts-symbols ttf-fira-code wofi autotiling-rs xdg-desktop-portal-wlr xorg-xwayland xdg-desktop-portal-gtk rust cargo curl xz)
+arch_packages=(pipewire pipewire-pulse pulsemixer seatd pciutils hicolor-icon-theme git wl-clipboard neovim grim flameshot ttf-dejavu noto-fonts noto-fonts-emoji noto-fonts-cjk swaybg sway foot ttf-nerd-fonts-symbols ttf-fira-code wofi autotiling-rs xdg-desktop-portal-wlr xorg-xwayland xdg-desktop-portal-gtk rust cargo curl xz)
 
-void_packages=(hicolor-icon-theme git wl-clipboard neovim grim flameshot noto-fonts-ttf noto-fonts-emoji noto-fonts-cjk swaybg sway foot nerd-fonts-symbols-ttf font-firacode wofi xdg-desktop-portal-wlr xorg-server-xwayland xdg-desktop-portal-gtk rust cargo curl xz)
+void_packages=(pipewire seatd pulsemixer turnstile pciutils hicolor-icon-theme git wl-clipboard neovim grim flameshot noto-fonts-ttf noto-fonts-emoji noto-fonts-cjk swaybg sway foot nerd-fonts-symbols-ttf font-firacode wofi xdg-desktop-portal-wlr xorg-server-xwayland xdg-desktop-portal-gtk rust cargo curl xz)
 
 # Name taken from blender source code FYI
 privilege_escalation_tool=""
@@ -35,10 +35,38 @@ source /etc/os-release
 
 case "$NAME" in
 "Arch Linux" | "Artix Linux" | "CachyOS Linux" | "EndeavourOS")
-	"$privilege_escalation_tool" pacman -Sy --needed "${arch_packages[@]}"
+	"$privilege_escalation_tool" pacman -Syu --needed "${arch_packages[@]}"
+	"$privilege_escalation_tool" systemctl enable --now seatd
+	"$privilege_escalation_tool" usermod -aG seat "$USER"
+	
+	gpu=$(lspci | grep -io 'NVIDIA' | head -n1)
+	if [[ -n "$gpu" ]]; then
+		"$privilege_escalation_tool" install -Dm755 scripts/arch-startw-nvidia /bin/startw
+	else 
+		"$privilege_escalation_tool" install -Dm755 scripts/arch-startw /bin/startw
+	fi
+
+	systemctl enable --user --now pipewire
+	systemctl enable --user --now pipewire-pulse
+
 	;;
 "Void")
 	"$privilege_escalation_tool" xbps-install -S "${void_packages[@]}"
+	"$privilege_escalation_tool" ln -sfn /etc/sv/seatd /var/services/
+	"$privilege_escalation_tool" ln -sfn /etc/sv/turnstiled /var/services/
+	"$privilege_escalation_tool" mkdir -p /etc/pipewire/pipewire.conf.d
+
+	gpu=$(lspci | grep -io 'NVIDIA' | head -n1)
+	if [[ -n "$gpu" ]]; then
+		"$privilege_escalation_tool" install -Dm755 scripts/void-startw-nvidia /bin/startw
+	else 
+		"$privilege_escalation_tool" install -Dm755 scripts/void-startw /bin/startw
+	fi
+
+	"$privilege_escalation_tool" ln -sfn /usr/share/examples/wireplumber/10-wireplumber.conf /etc/pipewire/pipewire.conf.d/
+	"$privilege_escalation_tool" ln -sfn /usr/share/examples/pipewire/20-pipewire-pulse.conf /etc/pipewire/pipewire.conf.d/
+	"$privilege_escalation_tool" usermod -aG _seatd "$USER"
+	
 	cargo install --git https://github.com/ammgws/autotiling-rs
 	;;
 *)
@@ -66,8 +94,8 @@ else
 	done
 fi
 
+rm -rf ~/.config/sway ~/.config/foot ~/.config/wofi
 cp -r sway/ foot/ wofi/ ~/.config/
-rm -Rf ~/.config{sway,foot,wofi}
 cp -r wall-e ~/
 
 mkdir -p ~/.local/share/icons
@@ -77,15 +105,11 @@ tar -xf BreezeX-RosePine-Linux.tar.xz
 rm -Rf BreezeX-RosePine-Linux.tar.xz
 cd -
 
-printf 'The script will move another script called startw, I will explain what is it later, but before I move it I want to ask a question. Do you use nvidia proprietary drivers? If that is the case sway needs to be started with the --unsupported-gpu flag [%sy%s/%sn%s] ' "$GREEN" "$NC" "$RED" "$NC"
-read -r proprietary_drivers
-if [[ $proprietary_drivers == "y" || $proprietary_drivers == "Y" ]]; then
-	"$privilege_escalation_tool" cp startw-nvidia /bin/startw
-else
-	"$privilege_escalation_tool" cp startw /bin/startw
+if [[ "$NAME" == "Void" ]]; then
+	sed -i '1i\exec pipewire' ~/.config/sway/config
 fi
 
-printf 'Finished!\nYou should now start sway with startw.\nstartw is a simple script which adds some environment variables and starts sway with D-Bus.\nMake sure D-Bus is installed and enabled'
+printf 'Finished!\nYou should now start sway with startw.\nstartw is a simple script which adds some environment variables and starts sway with D-Bus (if you are using Void).\nMake sure D-Bus is installed and enabled.'
 
 printf '\n%sDo you want to install my minimal and lightweight neovim config?%s [%sy%s/%sn%s] ' "$BOLD" "$NC" "$GREEN" "$NC" "$RED" "$NC"
 read -r neovim_config 
@@ -96,4 +120,4 @@ if [[ $neovim_config == "y" || $neovim_config == "Y" ]]; then
 	mkdir -p ~/.config/nvim
 	cp ./init.lua ~/.config/nvim/
 fi
-printf 'Finished!\n'
+printf 'Finished please restart or relogin your user.'

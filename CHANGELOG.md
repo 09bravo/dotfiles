@@ -1,3 +1,18 @@
+# 0.2
+General changes:
+- Added 1 new wallpaper
+
+Installer changes:
+- Auto gpu detection instead of asking the user
+- use install instead of cp
+- Added sperate startw for Arch and Void
+- Auto pipewire configuration for both Void and Arch
+- Auto seatd configuration for Arch and Void
+- Auto turnstile configuration for Void
+
+Sway changes:
+- Removed exec pipewire for Arch since it is only needed for Void
+
 # 0.1
 General changes:
 - This is the first version with a version and a changelog!

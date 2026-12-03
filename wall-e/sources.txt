@@ -3,6 +3,7 @@ and thus I decided to put a "confidence marker" for sources that are:
 1. confirmed 
 2. probably 
 3. questionable
+4. reupload
 
 1080ti.jpg: https://www.nvidia.com/en-us/geforce/community/wallpapers/#GEFORCE-GTX1080-WALLPAPER [confirmed]
 GeBfdnna0AAy-vY.jpg: https://x.com/maburu_ekaki/status/1864595588706390211 [confirmed]
@@ -11,3 +12,4 @@ kde_glow_yellow.jpg: https://www.wallpaperflare.com/linux-kde-plasma-operating-s
 openbsd.png: https://www.reddit.com/r/openbsd/comments/1uo73mc/minimal_openbsd_gruvbox_wallpaper [confirmed]
 caellaigh-art-destroy-the-ice-wall.jpg: https://www.artstation.com/artwork/ELmZPn [confirmed]
 m0sbpob8ses21.png: https://www.reddit.com/r/wallpaper/comments/bdelg9/deja_vu_1920x1080/ [probably]
+Integra-Hellsing-01.jpg: https://wallpapercave.com/w/wp12288788 [reupload]
